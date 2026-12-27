@@ -1,10 +1,11 @@
-# rvc
-
 SHELL := /bin/bash
-
 ROOT  := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
+DATE  := $(shell date '+%Y%m%d-%H%M%S')
 
 CONDA_ENV_NAME = docling
+
+PYTHON_VERSION = 3.12.15
+POETRY_VERSION = 2.5.1
 
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
@@ -19,33 +20,55 @@ export PYTHONUNBUFFERED=1
 # conda environment
 # -----------------------------------------------------------------------------
 
-.PHONY: env-init
-env-init:
-	@conda create --yes --copy --name $(CONDA_ENV_NAME) \
-		python=3.10.12 \
-		conda-forge::poetry=1.8.5
-
 .PHONY: env-create
 env-create:
-	@conda run --no-capture-output --live-stream --name $(CONDA_ENV_NAME) poetry install --no-root --no-directory
+	@conda create --yes --copy --name "$(CONDA_ENV_NAME)" \
+		conda-forge::python=$(PYTHON_VERSION) \
+		conda-forge::poetry=$(POETRY_VERSION)
 
 .PHONY: env-remove
 env-remove:
-	@conda env remove --yes --name $(CONDA_ENV_NAME)
-
-.PHONY: env-update
-env-update:
-	@conda run --no-capture-output --live-stream --name $(CONDA_ENV_NAME) poetry update
-
-.PHONY: env-list
-env-list:
-	@conda run --no-capture-output --live-stream --name $(CONDA_ENV_NAME) poetry show
+	@conda env remove --name "$(CONDA_ENV_NAME)" --yes
 
 .PHONY: env-shell
 env-shell:
-	@conda run --no-capture-output --live-stream --name $(CONDA_ENV_NAME) \
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
 		bash
 
 .PHONY: env-info
 env-info:
-	@conda run --no-capture-output --live-stream --name $(CONDA_ENV_NAME) conda info
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
+		conda info
+
+.PHONY: env-list
+env-list:
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
+		conda list
+
+# -----------------------------------------------------------------------------
+# poetry environment
+# -----------------------------------------------------------------------------
+
+.PHONY: env-poetry-install
+env-poetry-install:
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
+		poetry install \
+          	--no-interaction \
+          	--no-ansi \
+          	--no-root \
+			--no-directory
+
+.PHONY: env-poetry-update
+env-poetry-update:
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
+		poetry update
+
+.PHONY: env-poetry-show
+env-poetry-show:
+	@bin/run poetry show --tree
+
+.PHONY: env-poetry-lock
+env-poetry-lock:
+	@conda run --no-capture-output --live-stream --name "$(CONDA_ENV_NAME)" \
+		poetry lock \
+			--no-update

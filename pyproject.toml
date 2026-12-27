@@ -6,8 +6,8 @@ authors = ["Nick Mazurkin <mazurkin@gmail.com>"]
 readme = "README.md"
 
 [tool.poetry.dependencies]
-python = "3.10.12"
-docling = "2.28.0"
+python = "3.12.*"
+docling = "2.159.2"
 
 [build-system]
 requires = ["poetry-core"]

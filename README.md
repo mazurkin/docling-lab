@@ -11,8 +11,8 @@ The models are downloaded to `~/.cache/huggingface`
 ## installation
 
 ```shell
-make env-init
 make env-create
+make env-poetry-install
 ```
 
 ## run
